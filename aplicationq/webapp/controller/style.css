@@ -1,0 +1,209 @@
+/* Enter your custom styles here */
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th, td {
+  text-align: left;
+  padding: 8px;
+}
+
+tr:nth-child(even){background-color: #f2f2f2}
+
+th {
+  background-color: #4CAF50;
+  color: white;
+}
+@media print and (width: 21cm) and (height: 29.7cm) {
+     @page {
+        margin: 1cm;
+     }
+}
+
+/* style sheet for "letter" printing */
+@media print and (width: 8.5in) and (height: 11in) {
+    @page {
+        margin: 1in;
+    }
+}
+
+/* A4 Landscape*/
+@page {
+    size: A4 landscape;
+    margin: 10%;
+}
+
+
+.sapTntToolHeader.sapMTB {
+    background-color: #e31d1a !important;
+    border-bottom: 0.0625rem solid #e31d1a !important;
+}
+.sapMTB-Solid-CTX.sapMTB {
+    background: #f3b1b1;
+}
+.sapMDialog.sapMPopup-CTX>header .sapMHeader-CTX,
+.sapMDialog.sapMPopup-CTX>header .sapMSubHeader-CTX {
+    background-color: #e31d1a;
+}
+.sapMDialog>header.sapMDialogTitle .sapMTitle {
+    color: #ffffff;
+    margin: 0;
+    vertical-align: middle;
+}
+
+.sapTntToolHeader .sapMBtn .sapMBtnTransparent {
+ font-weight: bold;
+    color: #ffffff !important;
+}
+
+.sapTntToolHeader .sapMBtn .sapMBtnTransparent .sapUiIcon {
+    color: #ffffff !important;
+}
+
+.sapTntToolHeader .sapMMenuBtn.sapMMenuBtnRegular .sapMBtnInner::after {
+    color: #ffffff !important;
+}
+
+.miVistabtnEliminar span.sapMBtnInner.sapMBtnEmphasized {
+    background-image: none;
+    background-color: #ff3300;
+    border-color: #ff3300;
+    color: #ffffff;
+}
+.miVistabtnAgregar span.sapMBtnInner.sapMBtnEmphasized {
+    background-image: none;
+    background-color: #15982b;
+    border-color: #15982b;
+    color: #ffffff;
+}
+
+.miVistabtnResumen span.sapMBtnInner.sapMBtnEmphasized {
+    background-image: none;
+    background-color: #ffc500;
+    border-color: #ffc500;
+    color: #ffffff;
+}
+
+.miVistabtnPDF span.sapMBtnInner.sapMBtnEmphasized {
+    background-image: none;
+    background-color: #fa880f;
+    border-color: #ffc500;
+    color: #ffffff;
+}
+.miVistabtnEditar span.sapMBtnInner.sapMBtnEmphasized {
+    background-image: none;
+    background-color: #0acad1;
+    border-color: #0acad1;
+    color: #ffffff;
+}
+
+.size1 {
+    font-size: 1rem;
+}
+
+.sapMDialog>header.sapMDialogTitle .sapMDialogIcon.sapUiIcon {
+    font-size: 1rem;
+    color: white;
+}
+
+.sapUiSizeCompact .sapMPageWithHeader>section {
+    background-image: url("b4-bg2-2.jpg");
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-size: cover;
+    top: 2.5rem;
+}
+
+
+/*ESTILOS PARA HACER INVISIBLE EL COMPONENTE ObjectPageLayout*/
+
+.sapUxAPObjectPageContainer,
+.sapUxAPObjectPageContainer + div,
+.sapUxAPObjectPageHeaderDetailsHidden {
+    background-color: #f7f7f700 !important;
+}
+
+.sapUiSizeCompact .sapUxAPObjectPageSectionTitle,
+.sapUxAPObjectPageSectionTitle {
+    height: 2.75rem;
+    line-height: 2.25rem;
+    color: #ffffff !important;
+    font-size: 1.125rem;
+    border-bottom: 0.0625rem solid #d06000 !important;
+}
+
+.sapUiSizeCompact .sapUxAPAnchorBar .sapUxAPAnchorBarButton.sapUxAPAnchorBarButtonSelected .sapMBtnDefault .sapMBtnContent,
+.sapUxAPAnchorBar .sapUxAPAnchorBarButton.sapUxAPAnchorBarButtonSelected .sapMBtnDefault .sapMBtnContent {
+    overflow: visible;
+    color: #ffa700 !important;
+}
+
+.sapUiSizeCompact .sapUxAPAnchorBar .sapUxAPAnchorBarButton.sapUxAPAnchorBarButtonSelected .sapMBtnDefault .sapMBtnContent::after,
+.sapUxAPAnchorBar .sapUxAPAnchorBarButton.sapUxAPAnchorBarButtonSelected .sapMBtnDefault .sapMBtnContent::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    top: 2.5rem;
+    left: -0.188rem;
+    padding: 0.094rem 0.188rem;
+    border-top-left-radius: 0.125rem;
+    border-top-right-radius: 0.125rem;
+    background-color: #ff9703 !important;
+}
+
+.sapMGT {
+    display: inline-block;
+    border-radius: 0.25rem;
+    position: relative;
+    outline: none;
+    box-sizing: border-box;
+    background-position: 0;
+    background: #ffffffad;
+    border: 1px solid transparent;
+    box-shadow: 0 0 0 0.0625rem rgba(0, 0, 0, 0.1), 0 0.125rem 0.5rem 0 rgba(0, 0, 0, 0.1);
+    vertical-align: top;
+}
+
+.sapMImageContentImageIcon.sapUiIcon {
+    font-size: 1.75rem;
+    color: #e31d1a;
+    padding-bottom: 0.5rem;
+}
+
+/*ESTILOS DEL PANEL*/
+.sapMPanel {
+    background-color: white;
+    overflow: hidden;
+    box-sizing: border-box;
+    position: relative;
+}
+.sapMPanelWrappingDiv.sapMPanelWrappingDivExpanded {
+    border-bottom-width: 0;
+    background-color: #e31d1a;
+}
+.sapMPanel .sapMPanelHdr {
+    line-height: 2.75rem;
+    height: 2.75rem;
+    font-family: "72","72full",Arial,Helvetica,sans-serif;
+    font-size: 1rem;
+    font-weight: normal;
+    color: #ffffff;
+}
+.sapMPanelExpandableIcon {
+    margin: 0;
+    width: 2.75rem;
+    line-height: 2.75rem;
+    color: #ffee00;
+}
+.sapMPanelWrappingDiv, .sapMPanelWrappingDivTb {
+    background-color: #e31d1a;
+    position: relative;
+}
+
+/*LINEA TOOLBAR*/
+.sapMTBStandard {
+    border-bottom: 1px solid #d9d9d900;
+}
+

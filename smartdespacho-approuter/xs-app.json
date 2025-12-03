@@ -1,0 +1,51 @@
+{
+    "welcomeFile": "/index.html",
+    "authenticationMethod": "route",
+    "logout": {
+      "logoutEndpoint": "/logout",
+      "logoutPage": "/logout.html"
+  },
+    "routes": [ 
+      {
+        "source": "^/DEV/(.*)$",
+        "target": "/$1",
+        "destination": "QAS"
+      },
+      {
+        "source": "^/Capblrdsd/(.*)$",
+        "target": "/$1",
+        "destination": "Capblrdsd"
+      },
+      {
+        "source": "^/logout$",
+        "target": "/nsaplicationq/logout",
+        "service": "html5-apps-repo-rt",
+        "authenticationType": "none"
+      },
+      {
+          "source": "^/logout.html$",
+          "target": "/nsaplicationq/logout.html",
+          "service": "html5-apps-repo-rt",
+          "authenticationType": "none",
+          "cacheControl": "no-cache, no-store, must-revalidate"
+      },
+      {
+        "source": "^/resources/(.*)$",
+        "target": "/nsaplicationq/resources/$1",
+        "authenticationType": "none",
+        "destination": "ui5"
+      },
+      {
+        "source": "^/test-resources/(.*)$",
+        "target": "/nsaplicationq/test-resources/$1",
+        "authenticationType": "none",
+        "destination": "ui5"
+      },
+      {
+        "source": "^(.*)$",
+        "target": "/nsaplicationq/$1",
+        "service": "html5-apps-repo-rt",
+        "authenticationType": "xsuaa"
+      }
+    ]
+  }
