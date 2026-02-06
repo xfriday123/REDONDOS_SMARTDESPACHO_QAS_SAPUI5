@@ -8124,6 +8124,17 @@ sap.ui.define([
 					return false;
 				}
 			},
+			habilitarBotonEstadoCaptura4: function(e) {
+				if (e !== "" && e !== undefined && e !== null) {
+					if (e === "P") {
+						return false
+					} else {
+						return true
+					}
+				} else {
+					return false
+				}
+			},			
 			habilitarBotonEstadoPesado2: function (estado) {
 				if (estado !== "" && estado !== undefined && estado !== null) {
 					if (estado === "2") {
@@ -8790,6 +8801,608 @@ sap.ui.define([
 					this.getView().setBusy(false);
 				}
 			},
+			btnInsertarPesoem: function() {
+				this.getView().byId("idGuardarPesoem").setEnabled(true);
+				var e = true;
+				var t = [this.getView().byId("DTP3em"), this.getView().byId("DTP4em")];
+				var i = [this.getView().byId("DTP3em"), this.getView().byId("DTP4em")];
+				var s = [this.getView().byId("idComboUbicacionem")];
+				jQuery.each(t, function(t, i) {
+					if (!i.getValue()) {
+						i.setValueState("Error");
+						e = false
+					} else {
+						i.setValueState("None")
+					}
+				});
+				jQuery.each(i, function(t, i) {
+					var s = i.getValue();
+					s = s.split(" - ");
+					if (s.length === 2) {
+						var a = /[0-9]|\./;
+						if (!a.test(s[0]) || !a.test(s[1])) {
+							i.setValueState("Error");
+							e = false
+						} else {
+							if (s[0].length === 6 && s[1].length === 8) {
+								i.setValueState("None")
+							} else {
+								i.setValueState("Error");
+								e = false
+							}
+						}
+					} else {
+						i.setValueState("Error");
+						e = false
+					}
+				});
+				jQuery.each(s, function(t, i) {
+					if (!i.getSelectedItem()) {
+						i.setValueState("Error");
+						e = false
+					} else {
+						i.setValueState("None")
+					}
+				});
+				if (e) {
+					var a = this.getView().getModel();
+					var o = this.getView().byId("DTP3em").getDateValue();
+					var r = this.getView().byId("DTP4em").getDateValue();
+					console.log(o);
+					console.log(r);
+					if (o > r) {
+						e = false
+					}
+					if (e) {
+						var n = a.getProperty("/ordeIngSeleccionado");
+						var d = {};
+						d.MANDT = "";
+						d.ID = n[0].ID;
+						d.ID_UBI = this.getView().byId("idComboUbicacionem").getSelectedItem().getKey();
+						var l = this.getView().byId("DTP3em").getValue();
+						var g = l.split(" - ");
+						var c = this.getView().byId("DTP4em").getValue();
+						var b = c.split(" - ");
+						d.FEC_INGRESO = g[1];
+						d.FEC_SALIDA = b[1];
+						d.HOR_INGRESO = g[0];
+						d.HOR_SALIDA = b[0];
+						d.COMENTARIO = this.getView().byId("idComentarioPesajeem").getValue();
+						d.ERNAM = "";
+						d.ERDAT = "";
+						d.ERZET = "";
+						d.AENAM = "";
+						d.AEDAT = "";
+						d.AEZET = "";
+						d.TICKET = this.getView().byId("idTicketPesadaem").getValue();
+						if (this.tipoPesada === "INICIO") {
+							var h = "PESINCR";
+							if (this.idSeccionSAP === "2") {
+								d.CANTIDAD_JABAS = ""
+							} else {
+								d.CANTIDAD_JABAS = parseInt(this.getView().byId("idStepPesadoem").getValue().toString()).toString()
+							}
+							d.PESO_AVE = parseFloat(this.getView().byId("idPesoPesadoem").getValue()).toFixed(2)
+						} else if (this.tipoPesada === "FINAL") {
+							if (this.idSeccionSAP === "2") {
+								var h = "PESFICECR";
+								d.CANTIDAD_JABAS = ""
+							} else {
+								var h = "PESFICR";
+								d.JABAS_VACIAS = parseInt(this.getView().byId("idStepPesadoem").getValue().toString()).toString();
+								d.UNIDADES = parseInt(this.getView().byId("idUnidadessem").getValue().toString()).toString();
+								var u = this.getView().byId("idIncidenciaem").getSelectedItem();
+								if (u === null || u === undefined || u === "") {
+									d.ID_INCI = ""
+								} else {
+									d.ID_INCI = this.getView().byId("idIncidenciaem").getSelectedItem().getKey()
+								}
+							}
+							d.PESO = parseFloat(this.getView().byId("idPesoPesadoem").getValue()).toFixed(2)
+						} else {
+							var h = "PESREFCECR";
+							if (this.idSeccionSAP === "2") {
+								d.CANTIDAD_JABAS = ""
+							} else {
+								d.JABAS_VACIAS = parseInt(this.getView().byId("idStepPesadoem").getValue().toString()).toString()
+							}
+							d.PESO = parseFloat(this.getView().byId("idPesoPesadoem").getValue()).toFixed(2)
+						}
+						var I = [];
+						I.push(d);
+						console.log(d);
+						I = JSON.stringify(I);
+						var p = "/DEV/sap/bc/zsd_sist_desp/" + h + "/" + this.idSeccionSAP + "/" + this.idEscenarioSAP + "/" + null + "/" + null + "/" + null + "/" + null + "/" + null;
+						$.ajax(p, {
+							type: "GET",
+							async: false,
+							beforeSend: function(e) {
+								e.setRequestHeader("X-CSRF-Token", "Fetch")
+							},
+							complete: function(e) {
+								var t = e.getResponseHeader("X-CSRF-Token");
+								$.ajax(p, {
+									type: "POST",
+									data: I,
+									beforeSend: function(e) {
+										e.setRequestHeader("X-CSRF-Token", t)
+									},
+									success: function(e) {
+										console.log(e);
+										this.getView().setBusy(false);
+										this.getView().byId("idGuardarPesoem").setEnabled(true);
+										console.log("Aqui confirma");
+										this.getView().byId("idStepPesadoem").setValue("0");
+										this.getView().byId("idPesoPesadoem").setValue("0.00");
+										this.getView().byId("idComentarioPesajeem").setValue("");
+										console.log("aqui pasa a CAPAVCR");
+										var t = [];
+										var i = [];
+										var s = [];
+										var a = this.getView().getModel();
+										var o = a.getProperty("/orgAtrapadoGranja");
+										var r = a.getProperty("/ordeIngSeleccionado");
+										var n = {};
+										var d = {};
+										var l;
+										for (var g = 0; g < o.length; g++) {
+											n = {};
+											n.MANDT = "";
+											n.ID = r[0].ID;
+											n.ID_UBI = o[g].GRANJA;
+											n.GUIA = o[g].DOCUMENTO;
+											n.FEC_INGRESO = o[g].FEC_INGRESO;
+											n.FEC_SALIDA = o[g].FEC_SALIDA;
+											n.HOR_INGRESO = o[g].HORA_INGRESO;
+											n.HOR_SALIDA = o[g].HORA_SALIDA;
+											n.DESTINO = o[g].DESTINO;
+											if (o[g].CERRADO) {
+												n.CERRADO = "X"
+											} else {
+												n.CERRADO = ""
+											}
+											n.COMENTARIO = "";
+											n.ERNAM = "";
+											n.ERDAT = "";
+											n.ERZET = "";
+											n.AENAM = "";
+											n.AEDAT = "";
+											n.AEZET = "";
+											n.PRECINTO = o[g].PRECINTO;
+											i.push(n);
+											for (var c = 0; c < o[g].DETALLE.length; c++) {
+												l = o[g].DETALLE[c];
+												d = {};
+												d.MANDT = "";
+												d.ID = r[0].ID;
+												d.ID_UBI = o[g].GRANJA;
+												d.CORRELATIVO = l.ID;
+												d.GALPON = l.GALPON;
+												d.MATNR = l.PRODUCTO;
+												d.LOTE_MTECH = l.LOTE;
+												d.LIFNR_CAP = l.LIFNR_CAP.toString();
+												d.FEC_INICIO = l.PROINICIOFEC;
+												d.FEC_FINAL = l.PROFINALFEC;
+												d.HOR_INICIO = l.PROINICIOHOUR;
+												d.HOR_FINAL = l.PROFINALHOUR;
+												if (this.idSeccionSAP !== "2") {
+													d.TOTAL_JABAS_M = l.CANTJABMACHO.toString();
+													d.TOTAL_JABAS_H = l.CANTJABHEMBRA.toString();
+													d.UND_JABA_M = l.POLLJABMACHO.toString();
+													d.UND_JABA_H = l.POLLJABHEMBRA.toString();
+													d.PESO_PROM_M = l.PESOPROMMACHO.toString();
+													d.PESO_PROM_H = l.PESOPROMHEMBRA.toString();
+													d.CORRAL = l.CORRAL.toString()
+												} else {
+													d.DESTINO = o[g].DESTINO;
+													d.CANT_ANIMALES = l.CANTCERDO.toString();
+													d.PESO_REF = l.PESO_REF.toString()
+												}
+												t.push(d)
+											}
+										}
+										var b = {};
+										b.CAPTURA_DET = t;
+										b.CAPTURA_CAB = i;
+										s.push(b);
+										console.log(s);
+										s = JSON.stringify(s);
+										var h = "/DEV/sap/bc/zsd_sist_desp/CAPAVCR/" + this.idSeccionSAP + "/" + this.idEscenarioSAP + "/" + null + "/" + null + "/" + null + "/" + null + "/" + null;
+										console.log(h);
+										$.ajax(h, {
+											type: "GET",
+											async: false,
+											beforeSend: function(e) {
+												e.setRequestHeader("X-CSRF-Token", "Fetch")
+											},
+											complete: function(e) {
+												var t = e.getResponseHeader("X-CSRF-Token");
+												$.ajax(h, {
+													type: "POST",
+													data: s,
+													beforeSend: function(e) {
+														e.setRequestHeader("X-CSRF-Token", t)
+													},
+													success: function(e) {
+														console.log(e);
+														this.btnInsertarPesoemf();
+														this.getView().setBusy(false)
+													}
+													.bind(this),
+													error: function(e) {
+														this.generarMensajeError2(e);
+														this.getView().setBusy(false);
+														this.getView().byId("idGuardarAtrado").setEnabled(true)
+													}
+													.bind(this)
+												})
+											}
+											.bind(this),
+											success: function(e) {},
+											error: function(e) {
+												this.generarMensajeError2(e);
+												this.getView().setBusy(false);
+												this.getView().byId("idGuardarAtrado").setEnabled(true)
+											}
+											.bind(this)
+										})
+									}
+									.bind(this),
+									error: function(e) {
+										console.log(e);
+										this.generarMensajeError2(e);
+										this.getView().setBusy(false);
+										this.getView().byId("idGuardarPesoem").setEnabled(true)
+									}
+									.bind(this)
+								})
+							}
+							.bind(this),
+							success: function(e) {
+								console.log(e)
+							},
+							error: function(e) {
+								console.log(e);
+								this.generarMensajeError2(e);
+								this.getView().setBusy(false);
+								this.getView().byId("idGuardarPesoem").setEnabled(true)
+							}
+							.bind(this)
+						})
+					} else {
+						var V = new sap.m.Dialog({
+							title: "Alerta",
+							type: "Message",
+							icon: "sap-icon://away",
+							state: "Warning",
+							content: new sap.m.Text({
+								text: "La hora de ingreso debe ser menor o igual a la hora de salida."
+							}),
+							beginButton: new sap.m.Button({
+								text: "Aceptar",
+								type: "Emphasized",
+								press: function() {
+									V.close()
+								}
+							}),
+							afterClose: function() {
+								V.destroy()
+							}
+						});
+						this.getView().byId("idGuardarPesoem").setEnabled(true);
+						this.getView().setBusy(false);
+						V.open()
+					}
+				} else {
+					this.getView().byId("idGuardarPesoem").setEnabled(true);
+					var V = new sap.m.Dialog({
+						title: "Alerta",
+						type: "Message",
+						state: "Warning",
+						content: new sap.m.Text({
+							text: "Se requiere ingresar/seleccionar todos los campos."
+						}),
+						beginButton: new sap.m.Button({
+							text: "Aceptar",
+							type: "Emphasized",
+							press: function() {
+								V.close();
+								V.destroy()
+							}
+						}),
+						afterClose: function() {
+							V.destroy()
+						}
+					});
+					V.open();
+					this.getView().setBusy(false)
+				}
+			},
+			btnInsertarPesoemf: function() {
+				this.getView().byId("idGuardarPesoemf").setEnabled(true);
+				var e = true;
+				var t = [this.getView().byId("idPesoPesadoemf"), this.getView().byId("DTP3emf"), this.getView().byId("DTP4emf")];
+				var i = [this.getView().byId("DTP3emf"), this.getView().byId("DTP4emf")];
+				var s = [this.getView().byId("idComboUbicacionemf")];
+				if (this.idSeccionSAP !== "2") {
+					if (this.tipoPesada === "FINAL") {
+						var a = this.getView().byId("idStepPesadoemf").getValue();
+						if (a === null || a === undefined || a === "") {
+							t.push(this.getView().byId("idStepPesadoemf"))
+						} else {
+							a = parseFloat(a.toString());
+							if (a < 0) {
+								e = false;
+								this.getView().byId("idStepPesadoemf").setValueState("Error")
+							} else {
+								this.getView().byId("idStepPesadoemf").setValueState("None")
+							}
+						}
+					} else {
+						t.push(this.getView().byId("idStepPesadoemf"))
+					}
+				} else {
+					if (this.tipoPesada === "FINAL") {
+						t.push(this.getView().byId("idUnidadessemf"))
+					}
+				}
+				jQuery.each(t, function(t, i) {
+					if (!i.getValue()) {
+						i.setValueState("Error");
+						e = false
+					} else {
+						i.setValueState("None")
+					}
+				});
+				jQuery.each(i, function(t, i) {
+					var s = i.getValue();
+					s = s.split(" - ");
+					if (s.length === 2) {
+						var a = /[0-9]|\./;
+						if (!a.test(s[0]) || !a.test(s[1])) {
+							i.setValueState("Error");
+							e = false
+						} else {
+							if (s[0].length === 6 && s[1].length === 8) {
+								i.setValueState("None")
+							} else {
+								i.setValueState("Error");
+								e = false
+							}
+						}
+					} else {
+						i.setValueState("Error");
+						e = false
+					}
+				});
+				jQuery.each(s, function(t, i) {
+					if (!i.getSelectedItem()) {
+						i.setValueState("Error");
+						e = false
+					} else {
+						i.setValueState("None")
+					}
+				});
+				if (e) {
+					if (this.tipoPesada === "FINAL" || this.idSeccionSAP !== "2") {
+						var o = this.getView().byId("idPesoPesadoemf");
+						var a = parseInt(o.getValue().toString());
+						if (a === 0) {
+							o.setValueState("Error");
+							e = false
+						}
+					}
+				}
+				if (e) {
+					var r = this.getView().getModel();
+					var n = this.getView().byId("DTP3emf").getDateValue();
+					var d = this.getView().byId("DTP4emf").getDateValue();
+					console.log(n);
+					console.log(d);
+					if (n > d) {
+						e = false
+					}
+					if (e) {
+						var l = r.getProperty("/ordeIngSeleccionado");
+						var g = {};
+						g.MANDT = "";
+						g.ID = l[0].ID;
+						g.ID_UBI = this.getView().byId("idComboUbicacionemf").getSelectedItem().getKey();
+						var c = this.getView().byId("DTP3emf").getValue();
+						var b = c.split(" - ");
+						var h = this.getView().byId("DTP4emf").getValue();
+						var u = h.split(" - ");
+						g.FEC_INGRESO = b[1];
+						g.FEC_SALIDA = u[1];
+						g.HOR_INGRESO = b[0];
+						g.HOR_SALIDA = u[0];
+						g.COMENTARIO = this.getView().byId("idComentarioPesajeemf").getValue();
+						g.ERNAM = "";
+						g.ERDAT = "";
+						g.ERZET = "";
+						g.AENAM = "";
+						g.AEDAT = "";
+						g.AEZET = "";
+						g.TICKET = this.getView().byId("idTicketPesadaemf").getValue();
+						if (this.tipoPesada === "INICIO") {
+							var I = "PESINCR";
+							if (this.idSeccionSAP === "2") {
+								g.CANTIDAD_JABAS = ""
+							} else {
+								g.CANTIDAD_JABAS = parseInt(this.getView().byId("idStepPesadoemf").getValue().toString()).toString()
+							}
+							g.PESO_AVE = parseFloat(this.getView().byId("idPesoPesadoemf").getValue()).toFixed(2)
+						} else if (this.tipoPesada === "FINAL") {
+							if (this.idSeccionSAP === "2") {
+								var I = "PESFICECR";
+								g.CANTIDAD_JABAS = ""
+							} else {
+								var I = "PESFICR";
+								g.JABAS_VACIAS = parseInt(this.getView().byId("idStepPesadoemf").getValue().toString()).toString();
+								g.UNIDADES = parseInt(this.getView().byId("idUnidadessemf").getValue().toString()).toString();
+								var p = this.getView().byId("idIncidenciaemf").getSelectedItem();
+								if (p === null || p === undefined || p === "") {
+									g.ID_INCI = ""
+								} else {
+									g.ID_INCI = this.getView().byId("idIncidenciaemf").getSelectedItem().getKey()
+								}
+							}
+							g.PESO = parseFloat(this.getView().byId("idPesoPesadoemf").getValue()).toFixed(2)
+						} else {
+							var I = "PESREFCECR";
+							if (this.idSeccionSAP === "2") {
+								g.CANTIDAD_JABAS = ""
+							} else {
+								g.JABAS_VACIAS = parseInt(this.getView().byId("idStepPesadoemf").getValue().toString()).toString()
+							}
+							g.PESO = parseFloat(this.getView().byId("idPesoPesadoemf").getValue()).toFixed(2)
+						}
+						var V = [];
+						var I = "PESFICECR";
+						V.push(g);
+						console.log(g);
+						V = JSON.stringify(V);
+						var A = "/DEV/sap/bc/zsd_sist_desp/" + I + "/" + this.idSeccionSAP + "/" + this.idEscenarioSAP + "/" + null + "/" + null + "/" + null + "/" + null + "/" + null;
+						$.ajax(A, {
+							type: "GET",
+							async: false,
+							beforeSend: function(e) {
+								e.setRequestHeader("X-CSRF-Token", "Fetch")
+							},
+							complete: function(e) {
+								var t = e.getResponseHeader("X-CSRF-Token");
+								$.ajax(A, {
+									type: "POST",
+									data: V,
+									beforeSend: function(e) {
+										e.setRequestHeader("X-CSRF-Token", t)
+									},
+									success: function(e) {
+										console.log(e);
+										this.getView().setBusy(false);
+										this.getView().byId("idGuardarPesoemf").setEnabled(true);
+										console.log("Aqui confirma");
+										this.getView().byId("idStepPesadoemf").setValue("0");
+										this.getView().byId("idPesoPesadoemf").setValue("0.00");
+										this.getView().byId("idComentarioPesajeemf").setValue("");
+										try {
+											var t = {};
+											var i = [];
+											for (var s = 0; s < e.ITAB.length; s++) {
+												t = {};
+												if (e.ITAB[s].MSGTYP === "S") {
+													t.type = "Success";
+													t.title = "Mensaje de éxito"
+												} else if (e.ITAB[s].MSGTYP === "W") {
+													t.type = "Warning";
+													t.title = "Mensaje de alerta"
+												} else {
+													t.type = "Error";
+													t.title = "Mensaje de error"
+												}
+												t.id = e.ITAB[s].ID;
+												t.subtitle = e.ITAB[s].MSG;
+												i.push(t)
+											}
+											r.setProperty("/ERRORES2", i);
+											sap.ui.core.BusyIndicator.hide();
+											this.handleMessageViewPress("ATRAPADO")
+										} catch (e) {
+											console.log(e);
+											var a = new sap.m.Dialog({
+												title: "Éxito",
+												type: "Message",
+												state: "Success",
+												content: new sap.m.Text({
+													text: "Se guardó el Atrapado con éxito."
+												}),
+												beginButton: new sap.m.Button({
+													text: "Aceptar",
+													press: function() {
+														a.close()
+													}
+													.bind(this)
+												}),
+												afterClose: function() {
+													a.destroy()
+												}
+											});
+											a.open()
+										}
+										this.getView().setBusy(false);
+										this.getView().byId("idGuardarAtrado").setEnabled(true)
+									}
+									.bind(this),
+									error: function(e) {
+										console.log(e);
+										this.generarMensajeError2(e);
+										this.getView().setBusy(false);
+										this.getView().byId("idGuardarPesoemf").setEnabled(true)
+									}
+									.bind(this)
+								})
+							}
+							.bind(this),
+							success: function(e) {
+								console.log(e)
+							},
+							error: function(e) {
+								console.log(e);
+								this.generarMensajeError2(e);
+								this.getView().setBusy(false);
+								this.getView().byId("idGuardarPesoemf").setEnabled(true)
+							}
+							.bind(this)
+						})
+					} else {
+						var y = new sap.m.Dialog({
+							title: "Alerta",
+							type: "Message",
+							icon: "sap-icon://away",
+							state: "Warning",
+							content: new sap.m.Text({
+								text: "La hora de ingreso debe ser menor o igual a la hora de salida."
+							}),
+							beginButton: new sap.m.Button({
+								text: "Aceptar",
+								type: "Emphasized",
+								press: function() {
+									y.close()
+								}
+							}),
+							afterClose: function() {
+								y.destroy()
+							}
+						});
+						this.getView().byId("idGuardarPesoemf").setEnabled(true);
+						this.getView().setBusy(false);
+						y.open()
+					}
+				} else {
+					this.getView().byId("idGuardarPesoemf").setEnabled(true);
+					var y = new sap.m.Dialog({
+						title: "Alerta",
+						type: "Message",
+						state: "Warning",
+						content: new sap.m.Text({
+							text: "Se requiere ingresar/seleccionar todos los campos."
+						}),
+						beginButton: new sap.m.Button({
+							text: "Aceptar",
+							type: "Emphasized",
+							press: function() {
+								y.close();
+								y.destroy()
+							}
+						}),
+						afterClose: function() {
+							y.destroy()
+						}
+					});
+					y.open();
+					this.getView().setBusy(false)
+				}
+			},			
 			btnInsertarPeso2: function () {
 				this.getView().setBusy(true);
 
@@ -15191,6 +15804,26 @@ sap.ui.define([
 						this.getView().byId("idLinkAtrapado02").setText("Embarque");
 
 						this.getView().byId("idLabelFeHo01").setText("Fec./Hor. Ingr. embarque");
+						if (this.idEscenarioSAP === "3") {//TICKET--0098
+							this.ubicacioCreacionnselectionChange();
+							this.getView().byId("idPanelCrearEM").setVisible(true);
+							this.getView().byId("idPanelCrearEMF").setVisible(true);
+							this.getView().byId("col_closemf").setVisible(true);
+							this.getView().byId("col_delemf").setVisible(true);
+							this.getView().byId("col_ediemf").setVisible(true);
+							this.getView().byId("col_close").setVisible(false);
+							this.getView().byId("col_del").setVisible(false);
+							this.getView().byId("col_edit").setVisible(false)
+						} else {
+							this.getView().byId("idPanelCrearEM").setVisible(false);
+							this.getView().byId("idPanelCrearEMF").setVisible(false);
+							this.getView().byId("col_closemf").setVisible(false);
+							this.getView().byId("col_delemf").setVisible(false);
+							this.getView().byId("col_ediemf").setVisible(false);
+							this.getView().byId("col_close").setVisible(true);
+							this.getView().byId("col_del").setVisible(true);
+							this.getView().byId("col_edit").setVisible(true)
+						}						
 					} else {
 						this.getView().byId("idColumnDestinoCerdo").setVisible(false);
 						this.getView().byId("idLinkVentaCrear").setVisible(false);
@@ -15707,7 +16340,15 @@ sap.ui.define([
 									this.getView().byId("idPesoPromJaba").setWidth("12%");
 									this.getView().byId("idPesoPromJaba").setEditable(false);
 
-									this.getView().byId("idAgregarPesoProm01").setVisible(true);
+									this.getView().byId("idPesoPromJaba").setVisible(false);
+									this.getView().byId("lblPesoPromJaba").setVisible(false);
+									this.getView().byId("idAgregarPesoProm01").setVisible(false);
+									this.getView().byId("idcolumnpesoprom").setVisible(false);
+									this.getView().byId("idCantJabaMacho2Crear").setVisible(false);
+									this.getView().byId("idcorralJabas").setVisible(false);
+									this.getView().byId("idSexoJaba").setVisible(false);
+									this.getView().byId("idLabelPesPollxJab").setVisible(false);
+									this.getView().byId("idPesoPromHJ").setVisible(false)
 								}
 							} /* ticket0098 */
 							//	asdasd
@@ -16085,6 +16726,13 @@ sap.ui.define([
 					if (this.idSeccionSAP === "2") {
 						this.getView().byId("idToolbarLoteMtech2").setVisible(true);
 						this.getView().byId("idColumnLoteMtech2").setVisible(true);
+						if (this.idEscenarioSAP == "3") {
+							his.getView().byId("idPanelCrearEM").setVisible(true);
+							this.getView().byId("idPanelCrearEMF").setVisible(true)
+						} else {
+							his.getView().byId("idPanelCrearEM").setVisible(false);
+							this.getView().byId("idPanelCrearEMF").setVisible(false)
+						}						
 					} else {
 						this.getView().byId("idToolbarLoteMtech2").setVisible(false);
 						this.getView().byId("idColumnLoteMtech2").setVisible(false);
@@ -20262,6 +20910,176 @@ sap.ui.define([
 					return "None";
 				}
 			},
+			pressCierrePesadoFinalemf: function(e) {
+				this.getView().setBusy(true);
+				var t = this.getView().getModel();
+				var i = e.getSource().getBindingContext().getObject();
+				console.log(i);
+				var s = parseInt(i.ID.toString());
+				var a = "/DEV/sap/bc/zsd_sist_desp/PESFICI/" + this.idSeccionSAP + "/" + this.idEscenarioSAP + "/" + s + "/" + null + "/" + null + "/" + null + "/" + null;
+				console.log(a);
+				$.ajax(a, {
+					type: "GET",
+					async: false,
+					beforeSend: function(e) {
+						e.setRequestHeader("X-CSRF-Token", "Fetch")
+					},
+					complete: function(e) {
+						var s = e.getResponseHeader("X-CSRF-Token");
+						$.ajax(a, {
+							type: "POST",
+							beforeSend: function(e) {
+								e.setRequestHeader("X-CSRF-Token", s)
+							},
+							success: function(e) {
+								if (this.idSeccionSAP !== "2") {
+									try {
+										var s = false;
+										var a = {};
+										var o = [];
+										for (var r = 0; r < e.ITAB.length; r++) {
+											a = {};
+											if (e.ITAB[r].MSGTYP === "S") {
+												a.type = "Success";
+												a.title = "Mensaje de éxito";
+												s = true
+											} else if (e.ITAB[r].MSGTYP === "W") {
+												a.type = "Warning";
+												a.title = "Mensaje de alerta"
+											} else {
+												a.type = "Error";
+												a.title = "Mensaje de error"
+											}
+											a.id = e.ITAB[r].ID;
+											a.subtitle = e.ITAB[r].MSG;
+											o.push(a)
+										}
+										if (s) {
+											this.getView().setBusy(true);
+											if (this.idSeccionSAP === "5") {
+												var n = "PRINTIM"
+											} else if (this.idSeccionSAP === "1" && this.idEscenarioSAP === "2") {
+												var n = "PRINTJ"
+											} else if (this.idSeccionSAP === "3" && this.idEscenarioSAP === "2") {
+												var n = "PRINTJ"
+											} else if (this.idSeccionSAP === "1" && this.idEscenarioSAP === "1") {
+												var n = "PRINTV"
+											} else {
+												var n = "PRINTA"
+											}
+											var d = "/DEV/sap/bc/zsd_sist_desp/" + n + "/" + this.idSeccionSAP + "/" + this.idEscenarioSAP + "/" + i.ID + "/" + i.ID_UBI + "/" + null + "/" + null + "/" + null;
+											console.log(d);
+											var l = this.funcionAjax(d);
+											console.log(l);
+											a = {};
+											if (l.estado === "Exito") {
+												a.type = "Success";
+												a.title = "Mensaje de éxito";
+												a.id = "00";
+												a.subtitle = "Se generó correctamente el PDF.";
+												o.push(a);
+												oDialogInsOrdenIngreso.setBusy(false);
+												oDialogInsOrdenIngreso.close();
+												console.log(o);
+												this.PrintPdfBase64(l, null, i, o, "PESFICI2", "CIERREPESFINAL")
+											} else if (l.estado === "Error") {
+												a.type = "Warning";
+												a.title = "Mensaje de alerta";
+												a.id = "00";
+												a.subtitle = "No se pudo generar el PDF.";
+												o.push(a);
+												oDialogInsOrdenIngreso.setBusy(false);
+												oDialogInsOrdenIngreso.close();
+												t.setProperty("/ERRORES2", o);
+												this.handleMessageViewPress("CIERREATRAPADO");
+												this.getView().setBusy(false)
+											} else {
+												a.type = "Error";
+												a.title = "Mensaje de error";
+												a.id = "00";
+												a.subtitle = "No se pudo generar el PDF.";
+												o.push(a);
+												oDialogInsOrdenIngreso.setBusy(false);
+												oDialogInsOrdenIngreso.close();
+												t.setProperty("/ERRORES2", o);
+												this.handleMessageViewPress("CIERREATRAPADO");
+												this.getView().setBusy(false)
+											}
+										} else {
+											oDialogInsOrdenIngreso.setBusy(false);
+											oDialogInsOrdenIngreso.close();
+											t.setProperty("/ERRORES2", o);
+											this.handleMessageViewPress("CIERREATRAPADO")
+										}
+									} catch (e) {
+										console.log(e);
+										var g = new sap.m.Dialog({
+											title: "Éxito",
+											type: "Message",
+											state: "Success",
+											content: new sap.m.Text({
+												text: "Se realizó el cierre con éxito."
+											}),
+											beginButton: new sap.m.Button({
+												text: "Aceptar",
+												press: function() {
+													this.busquedaAtrapado();
+													g.close()
+												}
+												.bind(this)
+											}),
+											afterClose: function() {
+												g.destroy()
+											}
+										});
+										g.open()
+									}
+								} else {
+									var a = {};
+									var o = [];
+									for (var r = 0; r < e.ITAB.length; r++) {
+										a = {};
+										if (e.ITAB[r].MSGTYP === "S") {
+											a.type = "Success";
+											a.title = "Mensaje de éxito";
+											s = true
+										} else if (e.ITAB[r].MSGTYP === "W") {
+											a.type = "Warning";
+											a.title = "Mensaje de alerta"
+										} else {
+											a.type = "Error";
+											a.title = "Mensaje de error"
+										}
+										a.id = e.ITAB[r].ID;
+										a.subtitle = e.ITAB[r].MSG;
+										o.push(a)
+									}
+									t.setProperty("/ERRORES2", o);
+									this.handleMessageViewPress("CIERREATRAPADO")
+								}
+								oDialogInsOrdenIngreso.setBusy(false);
+								oDialogInsOrdenIngreso.close()
+							}
+							.bind(this),
+							error: function(e) {
+								console.log(e);
+								this.generarMensajeError2(e);
+								oDialogInsOrdenIngreso.setBusy(false)
+							}
+							.bind(this)
+						})
+					}
+					.bind(this),
+					success: function(e) {
+						console.log(e)
+					},
+					error: function(e) {
+						console.log(e)
+					}
+					.bind(this)
+				});
+				this.getView().setBusy(false)
+			},			
 			pressCierrePesadoFinal: function (e) {
 				this.getView().setBusy(true);
 				var model = this.getView().getModel();
@@ -20834,7 +21652,7 @@ sap.ui.define([
 				this.getView().setBusy(false);
 
 
-			},
+		},
 			pressCierreAtrapado: function (e) {
 				var model = this.getView().getModel();
 				var objetoEvt = e.getSource().getBindingContext().getObject();

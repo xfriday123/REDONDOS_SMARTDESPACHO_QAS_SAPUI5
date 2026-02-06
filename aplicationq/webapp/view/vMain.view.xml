@@ -510,7 +510,8 @@
                                                             </TileContent>
                                                         </tileContent>
                                                     </GenericTile>
-                                                    <GenericTile class="sapUiTinyMarginBegin sapUiTinyMarginTop tileLayout" header="Pesaje en embarcadero" press=".pressGo('detailJabas')"
+                                               <!-- ticket 0098 (pressGo('detailAtrapado'))-->
+                                                    <GenericTile class="sapUiTinyMarginBegin sapUiTinyMarginTop tileLayout" header="Pesaje en embarcadero" press=".pressGo('detailAtrapado')"
                                                         visible="true">
                                                         <tileContent>
                                                             <TileContent>
@@ -2715,22 +2716,38 @@
                                     <Button icon="sap-icon://write-new" type="Emphasized" press=".pressGo('detailngresoOrdenAtrapado')"></Button>
                                 </layout:VerticalLayout>
                             </Toolbar>
+                            
                             <tab:Table id="idTableAtrapado" sort="sortDeliveryDate" rows="{ path: '/listTablaAtrapado'}" visibleRowCount="11"
                                 showNoData="No se halló ningún atrapado.">
-                                <tab:columns>
-                                    <tab:Column width="3.5rem" hAlign="Center">
+                                <tab:columns>                        
+                                 
+                                    <tab:Column id="col_edit" width="3.5rem" hAlign="Center">           
                                         <Text text=""/>
                                         <tab:template>
                                             <Button icon="sap-icon://edit" width="100%" press="btnEditarAtrapado" tooltip="Editar" type="Emphasized" class="miVistabtnEditar"
                                                 enabled="{ path: 'ESTADO', formatter: '.habilitarBotonEstadoCaptura' }"/>
                                         </tab:template>
                                     </tab:Column>
-                                    <tab:Column width="3.5rem" hAlign="Center">
+                                 
+                                      <tab:Column id="col_ediemf" visible="false" width="3.5rem"
+                                        hAlign="Center">
+                                        <Text text="" />
+                                        <tab:template>
+                                            <Button icon="sap-icon://edit" width="100%"
+                                                press="btnEditarAtrapado" tooltip="Editar"
+                                                type="Emphasized" class="miVistabtnEditar" 
+                                                enabled="{ path: 'ESTADO', formatter: '.habilitarBotonEstadoCaptura4' }" />
+                                        </tab:template>
+                                    </tab:Column>  
+                                  
+                                                                 
+                                    <tab:Column id="col_del" width="3.5rem" hAlign="Center"> 
                                         <Text text=""/>
                                         <tab:template>
                                             <Button icon="sap-icon://vds-file" width="100%" tooltip="Resumen" type="Emphasized" class="miVistabtnResumen" press="btnResumenAtrapado"/>
                                         </tab:template>
                                     </tab:Column>
+
                                     <tab:Column width="3.5rem" hAlign="Center">
                                         <Text text=""/>
                                         <tab:template>
@@ -2738,6 +2755,18 @@
                                                 enabled="{ parts: [{path: 'ESTADO'},{path: 'GUIA'}], formatter: '.habilitarBotonEstadoCaptura2' }"
                                                 press=".generarMensaje($event,'Esta seguro que desea borrar este Atrapado?','Warning','Mensaje de confirmación','eliminarAtr')"
                                                 tooltip="Eliminar" type="Emphasized" class="miVistabtnEliminar"/>
+                                        </tab:template>                                                                           
+                                    </tab:Column>
+                                    <tab:Column id="col_delemf" visible="false" width="3.5rem"
+                                        hAlign="Center">
+                                        <Text text="" />
+                                        <tab:template>
+                                            <Button icon="sap-icon://delete" width="100%" 
+                                                enabled="{ parts: [{path: 'ESTADO'},{path: 'GUIA'}], formatter: '.habilitarBotonEstadoCaptura4' }"
+                                                
+                                                press=".generarMensaje($event,'Esta seguro que desea borrar este Atrapado?','Warning','Mensaje de confirmación','eliminarAtr')"
+                                                 tooltip="Eliminar" type="Emphasized"
+                                                class="miVistabtnEliminar" />
                                         </tab:template>
                                     </tab:Column>
                                     <!--	<tab:Column width="3rem" hAlign="Center">-->
@@ -2760,13 +2789,25 @@
                                             <Button icon="sap-icon://sys-last-page" width="100%" tooltip="Ticket" press="PrintPdfTicketA" type="Emphasized" class="miVistabtnPDF"/>
                                         </tab:template>
                                     </tab:Column>
-                                    <tab:Column width="3.5rem" hAlign="Center">
+                                    <tab:Column id="col_close" width="3.5rem" hAlign="Center">
                                         <Text text=""/>
                                         <tab:template>
                                             <Button icon="sap-icon://inspect-down" width="100%" tooltip="Cierre de atrapado" press="pressCierreAtrapado" type="Emphasized"
                                                 class="miVistabtnCierre" enabled="{ path: 'ESTADO', formatter: '.habilitarBotonEstadoCaptura' }"/>
                                         </tab:template>
                                     </tab:Column>
+                                  
+                                      <tab:Column id="col_closemf" visible="false" width="3.5rem"
+                                        hAlign="Center">
+                                        <Text text="" />
+                                        <tab:template>
+                                            <Button icon="sap-icon://inspect-down" width="100%"
+                                                tooltip="Cierre de atrapado"
+                                                press="pressCierreAtrapado" type="Emphasized" 
+                                                class="miVistabtnCierre"
+                                                enabled="{ path: 'ESTADO', formatter: '.habilitarBotonEstadoCaptura4' }" />
+                                        </tab:template>
+                                    </tab:Column>                                  
                                     <tab:Column width="8rem" hAlign="Center" sortProperty="ID" filterProperty="ID" autoResizable="true">
                                         <Text text="Orden Ing."/>
                                         <tab:template>
@@ -3533,7 +3574,89 @@
                                         </tab:Table>
                                     </HBox>
                                 </content>
-                            </Panel>
+                            </Panel>                           
+                             <Panel id="idPanelCrearEM" expandable="true" expanded="true"
+                                headerText="Crear Pesado Inicial" width="auto"
+                                class="sapUiResponsiveMargin">
+                                <content>
+                                    <Toolbar width="100%" class="sapUiSmallMargin">
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                        <Label text="Ubicación" textAlign="End" width="15%"
+                                            design="Bold"></Label>
+                                        <ComboBox id="idComboUbicacionem" showSecondaryValues="true"
+                                            width="20%"
+                                            items="{ path: '/listaUbicacionCreacion' }">
+                                            <core:ListItem key="{ID_UBI}"
+                                                text="{ID_UBI} - {DESCRIPCION}" />
+                                        </ComboBox>
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                        <Label text="Peso (KG)" textAlign="End" width="10%"
+                                            design="Bold"></Label>
+                                        <Input value="0.00" id="idPesoPesadoem" width="20%"
+                                            liveChange="evtNumberDecimal"></Input>
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                    </Toolbar>
+                                    <Toolbar width="100%" class="sapUiSmallMargin">
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                        <Label text="Hora Ingreso" textAlign="End" width="15%"
+                                            design="Bold"></Label>
+                                        <DateTimePicker id="DTP3em" valueFormat="HHmmss - yyyyMMdd"
+                                            displayFormat="HH:mm - dd/MM/yyyy" width="20%" />
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                        <Label text="Hora Salida" textAlign="End" width="10%"
+                                            design="Bold"></Label>
+                                        <DateTimePicker id="DTP4em" valueFormat="HHmmss - yyyyMMdd"
+                                            displayFormat="HH:mm - dd/MM/yyyy" width="20%" />
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                    </Toolbar>
+                                    <Toolbar width="100%" class="sapUiSmallMargin"
+                                        id="idToolbarValorOpcem" visible="false">
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                        <Label id="idIncidencialabelem" text="Incidencia"
+                                            textAlign="End" width="15%" design="Bold"></Label>
+                                        <ComboBox id="idIncidenciaem" showSecondaryValues="true"
+                                            width="20%"
+                                            items="{ path: '/listaUbicacionCreacion2' }">
+                                            <core:ListItem key="{ID_INCI}"
+                                                text="{ID_INCI} - {DESCRIPCION}" />
+                                        </ComboBox>
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                        <Label id="idUnidadessLabelem" text="Unidades"
+                                            textAlign="End" width="10%" design="Bold"></Label>
+                                        <Input value="0" id="idUnidadessem"
+                                            liveChange="evtNumberEntero" width="20%"></Input>
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                    </Toolbar>
+                                    <Toolbar width="100%" class="sapUiSmallMargin" height="auto">
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                        <Label text="Comentario" textAlign="End" width="15%"
+                                            design="Bold"></Label>
+                                        <TextArea id="idComentarioPesajeem" rows="4"
+                                            placeholder="Ingrese comentario (Opcional) ... "
+                                            maxLength="250" width="20%" />
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                        <Input value="0" visible="false" id="idStepPesadoem"
+                                            width="20%" liveChange="evtNumberEntero"></Input>
+                                        <Label id="idLabelEspacioIn01em" text="" textAlign="End"
+                                            width="10%"></Label>
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                    </Toolbar>
+                                    <Toolbar width="100%" class="sapUiSmallMargin">
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                        <Label width="15%" text="Ticket" design="Bold"
+                                            textAlign="End"></Label>
+                                        <Input value="" id="idTicketPesadaem" type="Text"
+                                            width="20%" placeholder="Ingrese Ticket (Opcional)..."
+                                            maxLength="30"></Input>
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                        <Label width="10%"></Label>
+                                        <Button icon="sap-icon://save" visible="false"
+                                            id="idGuardarPesoem" text="Guardar" type="Emphasized"
+                                            width="20%" press="btnInsertarPesoem"></Button>
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                    </Toolbar>
+                                </content>
+                            </Panel>                           
                             <Panel id="idTituloPanelAtrapado03" expandable="true" expanded="true" headerText="Crear Atrapado en Granja" width="auto"
                                 class="sapUiResponsiveMargin">
                                 <content>
@@ -3845,7 +3968,91 @@
                                         </tab:columns>
                                     </tab:Table>
                                 </content>
-                            </Panel>
+                            </Panel>                        
+                             <Panel id="idPanelCrearEMF" expandable="true" expanded="true"
+                                headerText="Crear Pesado Final" width="auto"
+                                class="sapUiResponsiveMargin">
+                                <content>
+                                    <Toolbar width="100%" class="sapUiSmallMargin">
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                        <Label text="Ubicación" textAlign="End" width="15%"
+                                            design="Bold"></Label>
+                                        <ComboBox id="idComboUbicacionemf"
+                                            showSecondaryValues="true" width="20%"
+                                            items="{ path: '/listaUbicacionCreacion' }">
+                                            <core:ListItem key="{ID_UBI}"
+                                                text="{ID_UBI} - {DESCRIPCION}" />
+                                        </ComboBox>
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                        <Label text="Peso (KG)" textAlign="End" width="10%"
+                                            design="Bold"></Label>
+                                        <Input value="0.00" id="idPesoPesadoemf" width="20%"
+                                            liveChange="evtNumberDecimal"></Input>
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                    </Toolbar>
+                                    <Toolbar width="100%" class="sapUiSmallMargin">
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                        <Label text="Hora Ingreso" textAlign="End" width="15%"
+                                            design="Bold"></Label>
+                                        <DateTimePicker id="DTP3emf" valueFormat="HHmmss - yyyyMMdd"
+                                            displayFormat="HH:mm - dd/MM/yyyy" width="20%" />
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                        <Label text="Hora Salida" textAlign="End" width="10%"
+                                            design="Bold"></Label>
+                                        <DateTimePicker id="DTP4emf" valueFormat="HHmmss - yyyyMMdd"
+                                            displayFormat="HH:mm - dd/MM/yyyy" width="20%" />
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                    </Toolbar>
+                                    <Toolbar width="100%" class="sapUiSmallMargin"
+                                        id="idToolbarValorOpcemf" visible="false">
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                        <Label id="idIncidencialabelemf" text="Incidencia"
+                                            textAlign="End" width="15%" design="Bold"></Label>
+                                        <ComboBox id="idIncidenciaemf" showSecondaryValues="true"
+                                            width="20%"
+                                            items="{ path: '/listaUbicacionCreacion2' }">
+                                            <core:ListItem key="{ID_INCI}"
+                                                text="{ID_INCI} - {DESCRIPCION}" />
+                                        </ComboBox>
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                        <Label id="idUnidadessLabelemf" text="Unidades"
+                                            textAlign="End" width="10%" design="Bold"></Label>
+                                        <Input value="0" id="idUnidadessemf"
+                                            liveChange="evtNumberEntero" width="20%"></Input>
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                    </Toolbar>
+                                    <Toolbar width="100%" class="sapUiSmallMargin" height="auto">
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                        <Label text="Comentario" textAlign="End" width="15%"
+                                            design="Bold"></Label>
+                                        <TextArea id="idComentarioPesajeemf" rows="4"
+                                            placeholder="Ingrese comentario (Opcional) ... "
+                                            maxLength="250" width="20%" />
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                        <Input visible="false" value="0" id="idStepPesadoemf"
+                                            width="20%" liveChange="evtNumberEntero"></Input>
+                                        <Label id="idLabelEspacioIn01emf" text="" textAlign="End"
+                                            width="10%"></Label>
+                                        <Label id="idLabelEspacioIn02emf" text="" textAlign="End"
+                                            width="20%"></Label>
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                    </Toolbar>
+                                    <Toolbar width="100%" class="sapUiSmallMargin">
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                        <Label width="15%" text="Ticket" design="Bold"
+                                            textAlign="End"></Label>
+                                        <Input value="" id="idTicketPesadaemf" type="Text"
+                                            width="20%" placeholder="Ingrese Ticket (Opcional)..."
+                                            maxLength="30"></Input>
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                        <Label width="10%"></Label>
+                                        <Button icon="sap-icon://save" visible="false"
+                                            id="idGuardarPesoemf" text="Guardar" type="Emphasized"
+                                            width="20%" press="btnInsertarPesoemf"></Button>
+                                        <ToolbarSpacer></ToolbarSpacer>
+                                    </Toolbar>
+                                </content>
+                            </Panel>                           
                         </content>
                     </Page>
                     <Page id="detailCrearCapturaAve" class="panel_1 clTitle">
@@ -4503,8 +4710,8 @@
                                         <ToolbarSpacer></ToolbarSpacer>
                                     </Toolbar>
                                     <Toolbar width="100%" class="sapUiSmallMargin">
-                                        <ToolbarSpacer></ToolbarSpacer>
-                                        <Label text="Peso Promedio Jaba (KG)" textAlign="End" width="15%" design="Bold"></Label>
+                                        <ToolbarSpacer></ToolbarSpacer>                                      
+                                        <Label id="lblPesoPromJaba" text="Peso Promedio Jaba (KG)" textAlign="End" width="15%" design="Bold"></Label>
                                         <Input id="idPesoPromJaba" value="0" width="12%" placeholder="Ingrese peso pormedio Jaba ..." liveChange="evtNumberDecimal" editable="false"></Input>
                                         <Button icon="sap-icon://measurement-document" id="idAgregarPesoProm01" type="Emphasized" width="8%" press="btnAgregarPesoProm"></Button>
                                         <ToolbarSpacer></ToolbarSpacer>
@@ -4563,7 +4770,8 @@
                                                     <Label text="{DOCUMENTO}"/>
                                                 </tab:template>
                                             </tab:Column>
-                                            <tab:Column width="13rem" hAlign="Center">
+                                            <!-- ticket-0098 -->
+                                            <tab:Column width="13rem" hAlign="Center" id="idcolumnpesoprom">
                                                 <Text text="Peso Promedio Jaba"/>
                                                 <tab:template>
                                                     <Label text="{PESO_PROM}"/>
